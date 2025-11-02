@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Accounting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f85032 0%, #e73827 100%);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        table th, table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        table tbody tr:hover {
+            background: #f5f5f5;
+            transform: scale(1.01);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .payslip {
+            border: 2px solid #667eea;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            background: #f9f9f9;
+        }
+
+        .payslip-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .payslip-header h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .payslip-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .payslip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .payslip-row.total {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                min-width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payslip-details {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            table th, table td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💼 Payroll Accounting System</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="openTab('employees')">👥 Employees</button>
+            <button class="tab-btn" onclick="openTab('attendance')">📅 Attendance</button>
+            <button class="tab-btn" onclick="openTab('salary')">💰 Salary Structure</button>
+            <button class="tab-btn" onclick="openTab('payroll')">💳 Process Payroll</button>
+            <button class="tab-btn" onclick="openTab('reports')">📈 Reports</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2 style="margin-bottom: 25px; color: #333;">Dashboard Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEmployees">0</div>
+                    <div class="stat-label">Total Employees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="monthlyPayroll">₹0</div>
+                    <div class="stat-label">Monthly Payroll</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="presentToday">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDeductions">₹0</div>
+                    <div class="stat-label">Total Deductions</div>
+                </div>
+            </div>
+            <h3 style="margin-top: 30px; color: #333;">Recent Payroll Activity</h3>
+            <div id="recentActivity"></div>
+        </div>
+
+        <!-- Employees Tab -->
+        <div id="employees" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #333;">Employee Management</h2>
+            <div id="employeeAlert"></div>
+            <form id="employeeForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Employee ID *</label>
+                        <input type="text" id="empId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="empName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department *</label>
+                        <select id="empDept" required>
+                            <option value="">Select Department</option>
+                            <option value="IT">IT</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation *</label>
+                        <input type="text" id="empDesig" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Joining *</label>
+                        <input type="date" id="empDoj" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account Number *</label>
+                        <input type="text" id="empBank" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Add Employee</button>
+            </form>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">Employee List</h3>
+            <table id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Joining Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Attendance Tab -->
+        <div id="attendance" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #333;">Attendance Management</h2>
+            <div id="attendanceAlert"></div>
+            <form id="attendanceForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Employee *</label>
+                        <select id="attEmpId" required>
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="attDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="attStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                            <option value="Half Day">Half Day</option>
+                            <option value="Leave">Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Working Hours</label>
+                        <input type="number" id="attHours" min="0" max="12" step="0.5" value="8">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Mark Attendance</button>
+            </form>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">Attendance Records</h3>
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Hours</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Salary Structure Tab -->
+        <div id="salary" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #333;">Salary Structure Management</h2>
+            <div id="salaryAlert"></div>
+            <form id="salaryForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Employee *</label>
+                        <select id="salEmpId" required>
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Basic Salary (₹) *</label>
+                        <input type="number" id="salBasic" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>HRA (₹) *</label>
+                        <input type="number" id="salHra" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Conveyance (₹)</label>
+                        <input type="number" id="salConveyance" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Medical Allowance (₹)</label>
+                        <input type="number" id="salMedical" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Special Allowance (₹)</label>
+                        <input type="number" id="salSpecial" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>PF Deduction (₹)</label>
+                        <input type="number" id="salPf" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Tax (₹)</label>
+                        <input type="number" id="salProfTax" value="200" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>TDS (₹)</label>
+                        <input type="number" id="salTds" value="0" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Save Salary Structure</button>
+            </form>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">Salary Structure List</h3>
+            <table id="salaryTable">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Basic</th>
+                        <th>HRA</th>
+                        <th>Allowances</th>
+                        <th>Gross Salary</th>
+                        <th>Deductions</th>
+                        <th>Net Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="salaryTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Process Payroll Tab -->
+        <div id="payroll" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #333;">Process Payroll</h2>
+            <div id="payrollAlert"></div>
+            <form id="payrollForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Month *</label>
+                        <input type="month" id="payrollMonth" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Employee *</label>
+                        <select id="payrollEmpId" required>
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Generate Payslip</button>
+            </form>
+
+            <div id="payslipContainer"></div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #333;">Payroll Reports & Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="reportTotalEmp">0</div>
+                    <div class="stat-label">Active Employees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reportGrossPay">₹0</div>
+                    <div class="stat-label">Total Gross Pay</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reportNetPay">₹0</div>
+                    <div class="stat-label">Total Net Pay</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reportDeductions">₹0</div>
+                    <div class="stat-label">Total Deductions</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">Department-wise Salary Distribution</h3>
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>No. of Employees</th>
+                        <th>Total Salary</th>
+                        <th>Average Salary</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let employees = JSON.parse(localStorage.getItem('employees')) || [];
+        let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+        let salaryStructures = JSON.parse(localStorage.getItem('salaryStructures')) || [];
+
+        // Tab Navigation
+        function openTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'reports') updateReports();
+        }
+
+        // Show Alert
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => { container.innerHTML = ''; }, 3000);
+        }
+
+        // Employee Management
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employee = {
+                id: document.getElementById('empId').value,
+                name: document.getElementById('empName').value,
+                department: document.getElementById('empDept').value,
+                designation: document.getElementById('empDesig').value,
+                doj: document.getElementById('empDoj').value,
+                bank: document.getElementById('empBank').value
+            };
+
+            const exists = employees.find(emp => emp.id === employee.id);
+            if (exists) {
+                showAlert('employeeAlert', 'Employee ID already exists!', 'error');
+                return;
+            }
+
+            employees.push(employee);
+            localStorage.setItem('employees', JSON.stringify(employees));
+            
+            showAlert('employeeAlert', 'Employee added successfully!', 'success');
+            this.reset();
+            displayEmployees();
+            updateEmployeeDropdowns();
+            updateDashboard();
+        });
+
+        function displayEmployees() {
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = '';
+            
+            employees.forEach((emp, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${emp.id}</td>
+                        <td>${emp.name}</td>
+                        <td>${emp.department}</td>
+                        <td>${emp.designation}</td>
+                        <td>${emp.doj}</td>
+                        <td>
+                            <button class="btn btn-delete" onclick="deleteEmployee(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteEmployee(index) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                employees.splice(index, 1);
+                localStorage.setItem('employees', JSON.stringify(employees));
+                displayEmployees();
+                updateEmployeeDropdowns();
+                updateDashboard();
+                showAlert('employeeAlert', 'Employee deleted successfully!', 'success');
+            }
+        }
+
+        function updateEmployeeDropdowns() {
+            const selects = ['attEmpId', 'salEmpId', 'payrollEmpId'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select Employee</option>';
+                employees.forEach(emp => {
+                    select.innerHTML += `<option value="${emp.id}">${emp.id} - ${emp.name}</option>`;
+                });
+            });
+        }
+
+        // Attendance Management
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const att = {
+                empId: document.getElementById('attEmpId').value,
+                date: document.getElementById('attDate').value,
+                status: document.getElementById('attStatus').value,
+                hours: document.getElementById('attHours').value
+            };
+
+            const emp = employees.find(e => e.id === att.empId);
+            att.name = emp.name;
+
+            attendance.push(att);
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            showAlert('attendanceAlert', 'Attendance marked successfully!', 'success');
+            this.reset();
+            displayAttendance();
+            updateDashboard();
+        });
+
+        function displayAttendance() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+            
+            attendance.slice().reverse().forEach(att => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${att.empId}</td>
+                        <td>${att.name}</td>
+                        <td>${att.date}</td>
+                        <td>${att.status}</td>
+                        <td>${att.hours}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Salary Structure Management
+        document.getElementById('salaryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const salary = {
+                empId: document.getElementById('salEmpId').value,
+                basic: parseFloat(document.getElementById('salBasic').value),
+                hra: parseFloat(document.getElementById('salHra').value),
+                conveyance: parseFloat(document.getElementById('salConveyance').value),
+                medical: parseFloat(document.getElementById('salMedical').value),
+                special: parseFloat(document.getElementById('salSpecial').value),
+                pf: parseFloat(document.getElementById('salPf').value),
+                profTax: parseFloat(document.getElementById('salProfTax').value),
+                tds: parseFloat(document.getElementById('salTds').value)
+            };
+
+            const emp = employees.find(e => e.id === salary.empId);
+            salary.name = emp.name;
+            salary.department = emp.department;
+
+            salary.totalAllowances = salary.conveyance + salary.medical + salary.special;
+            salary.grossSalary = salary.basic + salary.hra + salary.totalAllowances;
+            salary.totalDeductions = salary.pf + salary.profTax + salary.tds;
+            salary.netSalary = salary.grossSalary - salary.totalDeductions;
+
+            const existingIndex = salaryStructures.findIndex(s => s.empId === salary.empId);
+            if (existingIndex >= 0) {
+                salaryStructures[existingIndex] = salary;
+            } else {
+                salaryStructures.push(salary);
+            }
+
+            localStorage.setItem('salaryStructures', JSON.stringify(salaryStructures));
+            
+            showAlert('salaryAlert', 'Salary structure saved successfully!', 'success');
+            this.reset();
+            displaySalaryStructures();
+            updateDashboard();
+        });
+
+        function displaySalaryStructures() {
+            const tbody = document.getElementById('salaryTableBody');
+            tbody.innerHTML = '';
+            
+            salaryStructures.forEach((sal, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${sal.name}</td>
+                        <td>₹${sal.basic.toLocaleString()}</td>
+                        <td>₹${sal.hra.toLocaleString()}</td>
+                        <td>₹${sal.totalAllowances.toLocaleString()}</td>
+                        <td>₹${sal.grossSalary.toLocaleString()}</td>
+                        <td>₹${sal.totalDeductions.toLocaleString()}</td>
+                        <td>₹${sal.netSalary.toLocaleString()}</td>
+                        <td>
+                            <button class="btn btn-view" onclick="viewSalaryDetails(${index})">View</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function viewSalaryDetails(index) {
+            const sal = salaryStructures[index];
+            alert(`Salary Breakdown for ${sal.name}\n\nBasic: ₹${sal.basic}\nHRA: ₹${sal.hra}\nConveyance: ₹${sal.conveyance}\nMedical: ₹${sal.medical}\nSpecial: ₹${sal.special}\n\nGross Salary: ₹${sal.grossSalary}\n\nPF: ₹${sal.pf}\nProf. Tax: ₹${sal.profTax}\nTDS: ₹${sal.tds}\n\nNet Salary: ₹${sal.netSalary}`);
+        }
+
+        // Payroll Processing
+        document.getElementById('payrollForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const month = document.getElementById('payrollMonth').value;
+            const empId = document.getElementById('payrollEmpId').value;
+
+            const emp = employees.find(e => e.id === empId);
+            const sal = salaryStructures.find(s => s.empId === empId);
+
+            if (!sal) {
+                showAlert('payrollAlert', 'Salary structure not found for this employee!', 'error');
+                return;
+            }
+
+            // Calculate working days
+            const monthDate = new Date(month);
+            const empAtt = attendance.filter(a => 
+                a.empId === empId && 
+                new Date(a.date).getMonth() === monthDate.getMonth() &&
+                new Date(a.date).getFullYear() === monthDate.getFullYear()
+            );
+
+            const presentDays = empAtt.filter(a => a.status === 'Present').length;
+            const halfDays = empAtt.filter(a => a.status === 'Half Day').length;
+            const totalWorkingDays = presentDays + (halfDays * 0.5);
+
+            generatePayslip(emp, sal, month, totalWorkingDays);
+            showAlert('payrollAlert', 'Payslip generated successfully!', 'success');
+        });
+
+        function generatePayslip(emp, sal, month, workingDays) {
+            const container = document.getElementById('payslipContainer');
+            const monthYear = new Date(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            container.innerHTML = `
+                <div class="payslip">
+                    <div class="payslip-header">
+                        <h2>PAYSLIP</h2>
+                        <p><strong>Month:</strong> ${monthYear}</p>
+                        <p><strong>Generated on:</strong> ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    
+                    <div class="payslip-details">
+                        <div>
+                            <p><strong>Employee ID:</strong> ${emp.id}</p>
+                            <p><strong>Name:</strong> ${emp.name}</p>
+                            <p><strong>Department:</strong> ${emp.department}</p>
+                            <p><strong>Designation:</strong> ${emp.designation}</p>
+                        </div>
+                        <div>
+                            <p><strong>Date of Joining:</strong> ${emp.doj}</p>
+                            <p><strong>Bank Account:</strong> ${emp.bank}</p>
+                            <p><strong>Working Days:</strong> ${workingDays}</p>
+                            <p><strong>Payment Date:</strong> ${new Date().toLocaleDateString()}</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 20px 0; color: #667eea;">Earnings</h3>
+                    <div class="payslip-row">
+                        <span>Basic Salary</span>
+                        <span>₹${sal.basic.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>House Rent Allowance (HRA)</span>
+                        <span>₹${sal.hra.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>Conveyance Allowance</span>
+                        <span>₹${sal.conveyance.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>Medical Allowance</span>
+                        <span>₹${sal.medical.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>Special Allowance</span>
+                        <span>₹${sal.special.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row" style="background: #e8f5e9; font-weight: bold;">
+                        <span>Gross Salary</span>
+                        <span>₹${sal.grossSalary.toLocaleString()}</span>
+                    </div>
+
+                    <h3 style="margin: 20px 0; color: #667eea;">Deductions</h3>
+                    <div class="payslip-row">
+                        <span>Provident Fund (PF)</span>
+                        <span>₹${sal.pf.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>Professional Tax</span>
+                        <span>₹${sal.profTax.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span>Tax Deducted at Source (TDS)</span>
+                        <span>₹${sal.tds.toLocaleString()}</span>
+                    </div>
+                    <div class="payslip-row" style="background: #ffebee; font-weight: bold;">
+                        <span>Total Deductions</span>
+                        <span>₹${sal.totalDeductions.toLocaleString()}</span>
+                    </div>
+
+                    <div class="payslip-row total">
+                        <span>NET SALARY (Take Home)</span>
+                        <span>₹${sal.netSalary.toLocaleString()}</span>
+                    </div>
+
+                    <p style="margin-top: 30px; text-align: center; color: #666;">
+                        This is a computer-generated payslip and does not require a signature.
+                    </p>
+                </div>
+            `;
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            document.getElementById('totalEmployees').textContent = employees.length;
+            
+            const totalPayroll = salaryStructures.reduce((sum, sal) => sum + sal.netSalary, 0);
+            document.getElementById('monthlyPayroll').textContent = '₹' + totalPayroll.toLocaleString();
+
+            const today = new Date().toISOString().split('T')[0];
+            const presentToday = attendance.filter(a => a.date === today && a.status === 'Present').length;
+            document.getElementById('presentToday').textContent = presentToday;
+
+            const totalDed = salaryStructures.reduce((sum, sal) => sum + sal.totalDeductions, 0);
+            document.getElementById('totalDeductions').textContent = '₹' + totalDed.toLocaleString();
+
+            const activityDiv = document.getElementById('recentActivity');
+            if (attendance.length > 0) {
+                const recent = attendance.slice(-5).reverse();
+                activityDiv.innerHTML = '<table style="margin-top: 15px;"><thead><tr><th>Date</th><th>Employee</th><th>Status</th></tr></thead><tbody>' +
+                    recent.map(a => `<tr><td>${a.date}</td><td>${a.name}</td><td>${a.status}</td></tr>`).join('') +
+                    '</tbody></table>';
+            } else {
+                activityDiv.innerHTML = '<p style="margin-top: 15px;">No recent activity</p>';
+            }
+        }
+
+        // Reports
+        function updateReports() {
+            document.getElementById('reportTotalEmp').textContent = employees.length;
+            
+            const totalGross = salaryStructures.reduce((sum, sal) => sum + sal.grossSalary, 0);
+            document.getElementById('reportGrossPay').textContent = '₹' + totalGross.toLocaleString();
+
+            const totalNet = salaryStructures.reduce((sum, sal) => sum + sal.netSalary, 0);
+            document.getElementById('reportNetPay').textContent = '₹' + totalNet.toLocaleString();
+
+            const totalDed = salaryStructures.reduce((sum, sal) => sum + sal.totalDeductions, 0);
+            document.getElementById('reportDeductions').textContent = '₹' + totalDed.toLocaleString();
+
+            // Department-wise report
+            const deptReport = {};
+            salaryStructures.forEach(sal => {
+                if (!deptReport[sal.department]) {
+                    deptReport[sal.department] = { count: 0, total: 0 };
+                }
+                deptReport[sal.department].count++;
+                deptReport[sal.department].total += sal.netSalary;
+            });
+
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+            Object.keys(deptReport).forEach(dept => {
+                const avg = deptReport[dept].total / deptReport[dept].count;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${dept}</td>
+                        <td>${deptReport[dept].count}</td>
+                        <td>₹${deptReport[dept].total.toLocaleString()}</td>
+                        <td>₹${avg.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Initialize
+        window.onload = function() {
+            displayEmployees();
+            displayAttendance();
+            displaySalaryStructures();
+            updateEmployeeDropdowns();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
+
